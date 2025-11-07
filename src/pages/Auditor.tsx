@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { FileText, Download, Eye, CheckCircle, XCircle } from 'lucide-react';
+import { FileText, Download, Eye, CheckCircle, XCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
 // Mock application data
@@ -41,15 +42,44 @@ const mockApplication = {
     residentialStatus: 'Own',
   },
   documents: [
-    { id: 1, name: 'Aadhaar Card.pdf', size: '2.3 MB', type: 'Identity Proof' },
-    { id: 2, name: 'Income Certificate.pdf', size: '1.8 MB', type: 'Income Proof' },
-    { id: 3, name: 'Residence Proof.jpg', size: '3.1 MB', type: 'Address Proof' },
-    { id: 4, name: 'Salary Slip.pdf', size: '1.2 MB', type: 'Supporting Document' },
+    { 
+      id: 1, 
+      name: 'Aadhaar Card.pdf', 
+      size: '2.3 MB', 
+      type: 'Identity Proof',
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+      fileType: 'pdf'
+    },
+    { 
+      id: 2, 
+      name: 'Income Certificate.pdf', 
+      size: '1.8 MB', 
+      type: 'Income Proof',
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+      fileType: 'pdf'
+    },
+    { 
+      id: 3, 
+      name: 'Residence Proof.jpg', 
+      size: '3.1 MB', 
+      type: 'Address Proof',
+      url: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800',
+      fileType: 'image'
+    },
+    { 
+      id: 4, 
+      name: 'Salary Slip.pdf', 
+      size: '1.2 MB', 
+      type: 'Supporting Document',
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+      fileType: 'pdf'
+    },
   ],
 };
 
 const Auditor = () => {
   const [selectedDoc, setSelectedDoc] = useState<number | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<typeof mockApplication.documents[0] | null>(null);
 
   const handleApprove = () => {
     toast.success('Application Approved', {
@@ -164,10 +194,26 @@ const Auditor = () => {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="sm">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPreviewDoc(doc);
+                        }}
+                      >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toast.success('Download started', {
+                            description: `Downloading ${doc.name}`,
+                          });
+                        }}
+                      >
                         <Download className="h-4 w-4" />
                       </Button>
                     </div>
@@ -202,6 +248,39 @@ const Auditor = () => {
           </div>
         </div>
       </div>
+
+      {/* Document Preview Dialog */}
+      <Dialog open={!!previewDoc} onOpenChange={() => setPreviewDoc(null)}>
+        <DialogContent className="max-w-4xl h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>{previewDoc?.name}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setPreviewDoc(null)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-hidden">
+            {previewDoc?.fileType === 'pdf' ? (
+              <iframe
+                src={previewDoc.url}
+                className="w-full h-full border-0"
+                title={previewDoc.name}
+              />
+            ) : (
+              <img
+                src={previewDoc?.url}
+                alt={previewDoc?.name}
+                className="w-full h-full object-contain"
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
