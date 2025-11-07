@@ -1,0 +1,473 @@
+import { useFormContext } from '@/contexts/FormContext';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Checkbox } from '@/components/ui/checkbox';
+import { CalendarIcon, Sparkles } from 'lucide-react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+
+export const BasicDetailsForm = () => {
+  const { basicDetails, setBasicDetails, setActiveTab } = useFormContext();
+
+  const handlePrefill = () => {
+    // Simulate Aadhaar prefill with mock data
+    setBasicDetails({
+      ...basicDetails,
+      citizenName: 'Ramesh Kumar',
+      fatherHusbandName: 'Venkata Rao',
+      gender: 'male',
+      dateOfBirth: new Date('1990-05-15'),
+      caste: 'OC',
+      religion: 'Hindu',
+      qualification: 'graduate',
+      maritalStatus: 'married',
+      mobileNumber: '9876543210',
+      email: 'ramesh.kumar@example.com',
+    });
+    toast.success('Details prefilled from Aadhaar');
+  };
+
+  const handleSameAddressChange = (checked: boolean) => {
+    if (checked) {
+      setBasicDetails({
+        ...basicDetails,
+        presentAddress: {
+          ...basicDetails.permanentAddress,
+          sameAsPermanent: true,
+        },
+      });
+    } else {
+      setBasicDetails({
+        ...basicDetails,
+        presentAddress: {
+          ...basicDetails.presentAddress,
+          sameAsPermanent: false,
+        },
+      });
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Personal Information */}
+      <div className="space-y-6">
+        <h3 className="text-lg font-semibold text-foreground">Personal Information</h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label htmlFor="aadhaar">
+              Aadhaar Number <span className="text-destructive">*</span>
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                id="aadhaar"
+                value={basicDetails.aadhaarNumber}
+                onChange={(e) => setBasicDetails({ ...basicDetails, aadhaarNumber: e.target.value })}
+                placeholder="Enter 12-digit Aadhaar"
+                maxLength={12}
+              />
+              <Button type="button" variant="outline" size="sm" onClick={handlePrefill}>
+                <Sparkles className="h-4 w-4 mr-1" />
+                Prefill
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="citizenName">
+              Citizen Name <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="citizenName"
+              value={basicDetails.citizenName}
+              onChange={(e) => setBasicDetails({ ...basicDetails, citizenName: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="fatherHusbandName">
+              Father/Husband Name <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="fatherHusbandName"
+              value={basicDetails.fatherHusbandName}
+              onChange={(e) => setBasicDetails({ ...basicDetails, fatherHusbandName: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Gender <span className="text-destructive">*</span></Label>
+            <Select
+              value={basicDetails.gender}
+              onValueChange={(value) => setBasicDetails({ ...basicDetails, gender: value })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select gender" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="male">Male</SelectItem>
+                <SelectItem value="female">Female</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Date of Birth <span className="text-destructive">*</span></Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !basicDetails.dateOfBirth && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {basicDetails.dateOfBirth ? format(basicDetails.dateOfBirth, "PPP") : "Pick a date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={basicDetails.dateOfBirth}
+                  onSelect={(date) => setBasicDetails({ ...basicDetails, dateOfBirth: date })}
+                  initialFocus
+                  className="pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="caste">Caste <span className="text-destructive">*</span></Label>
+            <Input
+              id="caste"
+              value={basicDetails.caste}
+              onChange={(e) => setBasicDetails({ ...basicDetails, caste: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Religion <span className="text-destructive">*</span></Label>
+            <Select
+              value={basicDetails.religion}
+              onValueChange={(value) => setBasicDetails({ ...basicDetails, religion: value })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select religion" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Hindu">Hindu</SelectItem>
+                <SelectItem value="Muslim">Muslim</SelectItem>
+                <SelectItem value="Christian">Christian</SelectItem>
+                <SelectItem value="Sikh">Sikh</SelectItem>
+                <SelectItem value="Other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Qualification <span className="text-destructive">*</span></Label>
+            <Select
+              value={basicDetails.qualification}
+              onValueChange={(value) => setBasicDetails({ ...basicDetails, qualification: value })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select qualification" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="below-10">Below 10th</SelectItem>
+                <SelectItem value="10th">10th Pass</SelectItem>
+                <SelectItem value="12th">12th Pass</SelectItem>
+                <SelectItem value="graduate">Graduate</SelectItem>
+                <SelectItem value="postgraduate">Post Graduate</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Marital Status <span className="text-destructive">*</span></Label>
+            <Select
+              value={basicDetails.maritalStatus}
+              onValueChange={(value) => setBasicDetails({ ...basicDetails, maritalStatus: value })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="single">Single</SelectItem>
+                <SelectItem value="married">Married</SelectItem>
+                <SelectItem value="widowed">Widowed</SelectItem>
+                <SelectItem value="divorced">Divorced</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="mobile">Mobile Number <span className="text-destructive">*</span></Label>
+            <Input
+              id="mobile"
+              type="tel"
+              value={basicDetails.mobileNumber}
+              onChange={(e) => setBasicDetails({ ...basicDetails, mobileNumber: e.target.value })}
+              maxLength={10}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email">Email <span className="text-destructive">*</span></Label>
+            <Input
+              id="email"
+              type="email"
+              value={basicDetails.email}
+              onChange={(e) => setBasicDetails({ ...basicDetails, email: e.target.value })}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Permanent Address */}
+      <div className="space-y-6">
+        <h3 className="text-lg font-semibold text-foreground">Permanent Address</h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="perm-door">Door No & Street Name <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-door"
+              value={basicDetails.permanentAddress.doorNoStreet}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, doorNoStreet: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="perm-district">District <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-district"
+              value={basicDetails.permanentAddress.district}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, district: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="perm-mandal">Mandal/Municipality <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-mandal"
+              value={basicDetails.permanentAddress.mandal}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, mandal: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="perm-village">Village/Ward/Secretariat <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-village"
+              value={basicDetails.permanentAddress.villageWard}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, villageWard: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="perm-pin">Pin Code <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-pin"
+              value={basicDetails.permanentAddress.pinCode}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, pinCode: e.target.value },
+                })
+              }
+              maxLength={6}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="perm-postal">Postal Office <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-postal"
+              value={basicDetails.permanentAddress.postalOffice}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, postalOffice: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="perm-postal-village">Postal Village <span className="text-destructive">*</span></Label>
+            <Input
+              id="perm-postal-village"
+              value={basicDetails.permanentAddress.postalVillage}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  permanentAddress: { ...basicDetails.permanentAddress, postalVillage: e.target.value },
+                })
+              }
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Present Address */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-foreground">Present Address (Mailing Address)</h3>
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="same-address"
+              checked={basicDetails.presentAddress.sameAsPermanent}
+              onCheckedChange={handleSameAddressChange}
+            />
+            <Label htmlFor="same-address" className="cursor-pointer">
+              Same as Permanent Address
+            </Label>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="pres-door">Door No & Street Name <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-door"
+              value={basicDetails.presentAddress.doorNoStreet}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, doorNoStreet: e.target.value },
+                })
+              }
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pres-district">District <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-district"
+              value={basicDetails.presentAddress.district}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, district: e.target.value },
+                })
+              }
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pres-mandal">Mandal/Municipality <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-mandal"
+              value={basicDetails.presentAddress.mandal}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, mandal: e.target.value },
+                })
+              }
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pres-village">Village/Ward/Secretariat <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-village"
+              value={basicDetails.presentAddress.villageWard}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, villageWard: e.target.value },
+                })
+              }
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pres-pin">Pin Code <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-pin"
+              value={basicDetails.presentAddress.pinCode}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, pinCode: e.target.value },
+                })
+              }
+              maxLength={6}
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pres-postal">Postal Office <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-postal"
+              value={basicDetails.presentAddress.postalOffice}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, postalOffice: e.target.value },
+                })
+              }
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pres-postal-village">Postal Village <span className="text-destructive">*</span></Label>
+            <Input
+              id="pres-postal-village"
+              value={basicDetails.presentAddress.postalVillage}
+              onChange={(e) =>
+                setBasicDetails({
+                  ...basicDetails,
+                  presentAddress: { ...basicDetails.presentAddress, postalVillage: e.target.value },
+                })
+              }
+              disabled={basicDetails.presentAddress.sameAsPermanent}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end pt-6 border-t">
+        <Button onClick={() => setActiveTab('application')}>
+          Next: Application Form
+        </Button>
+      </div>
+    </div>
+  );
+};
