@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -13,19 +15,28 @@ interface FamilyMember {
   age: string;
   gender: string;
   relation: string;
+  aadhaar: string;
 }
 
 export const FamilyForm = () => {
-  const [headOfFamily, setHeadOfFamily] = useState('');
-  const [relationWithHead, setRelationWithHead] = useState('');
+  const [formData, setFormData] = useState({
+    deceasedName: '',
+    relationWithDeceased: '',
+    rationCardNo: '',
+    incomeSource: '',
+    deathCertificateNo: '',
+    dateOfDeath: '',
+    purpose: '',
+  });
+  const [declaration, setDeclaration] = useState(false);
   const [members, setMembers] = useState<FamilyMember[]>([
-    { id: '1', name: '', age: '', gender: '', relation: '' },
+    { id: '1', name: '', age: '', gender: '', relation: '', aadhaar: '' },
   ]);
 
   const addMember = () => {
     setMembers([
       ...members,
-      { id: Date.now().toString(), name: '', age: '', gender: '', relation: '' },
+      { id: Date.now().toString(), name: '', age: '', gender: '', relation: '', aadhaar: '' },
     ]);
   };
 
@@ -50,34 +61,88 @@ export const FamilyForm = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label htmlFor="head-of-family">
-              Head of Family Name <span className="text-destructive">*</span>
+            <Label htmlFor="deceased-name">
+              Deceased Person's Name <span className="text-destructive">*</span>
             </Label>
             <Input
-              id="head-of-family"
-              value={headOfFamily}
-              onChange={(e) => setHeadOfFamily(e.target.value)}
-              placeholder="Enter name"
+              id="deceased-name"
+              value={formData.deceasedName}
+              onChange={(e) => setFormData({ ...formData, deceasedName: e.target.value })}
+              placeholder="Enter deceased person's name"
             />
           </div>
 
           <div className="space-y-2">
-            <Label>
-              Relation with Head of Family <span className="text-destructive">*</span>
+            <Label htmlFor="relation-deceased">
+              Relationship of Applicant with Deceased <span className="text-destructive">*</span>
             </Label>
-            <Select value={relationWithHead} onValueChange={setRelationWithHead}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select relation" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="self">Self</SelectItem>
-                <SelectItem value="spouse">Spouse</SelectItem>
-                <SelectItem value="son">Son</SelectItem>
-                <SelectItem value="daughter">Daughter</SelectItem>
-                <SelectItem value="parent">Parent</SelectItem>
-                <SelectItem value="sibling">Sibling</SelectItem>
-              </SelectContent>
-            </Select>
+            <Input
+              id="relation-deceased"
+              value={formData.relationWithDeceased}
+              onChange={(e) => setFormData({ ...formData, relationWithDeceased: e.target.value })}
+              placeholder="Enter relationship"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="death-cert-no">
+              Death Certificate No <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="death-cert-no"
+              value={formData.deathCertificateNo}
+              onChange={(e) => setFormData({ ...formData, deathCertificateNo: e.target.value })}
+              placeholder="Enter death certificate number"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="date-of-death">
+              Date of Death <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="date-of-death"
+              type="date"
+              value={formData.dateOfDeath}
+              onChange={(e) => setFormData({ ...formData, dateOfDeath: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="ration-card">
+              Ration Card No / Rice Card No
+            </Label>
+            <Input
+              id="ration-card"
+              value={formData.rationCardNo}
+              onChange={(e) => setFormData({ ...formData, rationCardNo: e.target.value })}
+              placeholder="Enter ration card number (optional)"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="income-source">
+              Income Source
+            </Label>
+            <Input
+              id="income-source"
+              value={formData.incomeSource}
+              onChange={(e) => setFormData({ ...formData, incomeSource: e.target.value })}
+              placeholder="Enter income source (optional)"
+            />
+          </div>
+
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="purpose">
+              Purpose of Certificate <span className="text-destructive">*</span>
+            </Label>
+            <Textarea
+              id="purpose"
+              value={formData.purpose}
+              onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
+              placeholder="E.g., For pension, succession, record update etc."
+              rows={3}
+            />
           </div>
         </div>
       </div>
@@ -153,13 +218,40 @@ export const FamilyForm = () => {
                   placeholder="Enter relation"
                 />
               </div>
+
+              <div className="space-y-2">
+                <Label>Aadhaar Number</Label>
+                <Input
+                  value={member.aadhaar}
+                  onChange={(e) => updateMember(member.id, 'aadhaar', e.target.value)}
+                  placeholder="Enter Aadhaar (if available)"
+                  maxLength={12}
+                />
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      <FileUpload label="Upload Family Ration Card Copy" multiple={false} />
-      <FileUpload />
+      <div className="space-y-4">
+        <h4 className="text-md font-semibold text-foreground">Required Documents</h4>
+        <FileUpload label="Upload Notarized Affidavit (Name, Age, Relationship)" multiple={false} />
+        <FileUpload label="Upload Relationship Document (Ration Card/Voter ID/Passport/Aadhaar)" multiple={false} />
+        <FileUpload label="Upload Death Certificate / FIR" multiple={false} />
+        <FileUpload label="Upload Additional Documents (if any)" />
+      </div>
+
+      <div className="flex items-start space-x-2 p-4 border border-border rounded-lg bg-muted/50">
+        <Checkbox
+          id="declaration"
+          checked={declaration}
+          onCheckedChange={(checked) => setDeclaration(checked as boolean)}
+        />
+        <Label htmlFor="declaration" className="text-sm leading-relaxed cursor-pointer">
+          I hereby declare that the details provided are true and correct to the best of my knowledge.
+          <span className="text-destructive ml-1">*</span>
+        </Label>
+      </div>
 
       <div className="flex justify-end pt-6 border-t">
         <Button onClick={handleSubmit} size="lg">
