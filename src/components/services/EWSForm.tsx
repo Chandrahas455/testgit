@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { Chatbot } from '@/components/Chatbot';
 
 export const EWSForm = () => {
   const [formData, setFormData] = useState({
@@ -20,6 +21,18 @@ export const EWSForm = () => {
     });
   };
 
+  const handleFieldUpdate = (fieldName: string, value: any) => {
+    setFormData((prevData) => {
+      if (fieldName in prevData) {
+        toast.success(`Updated ${fieldName}`, {
+          description: `Set to: ${value}`,
+        });
+        return { ...prevData, [fieldName]: value };
+      }
+      return prevData;
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div className="space-y-6">
@@ -32,7 +45,6 @@ export const EWSForm = () => {
             </Label>
             <Input
               id="annual-income"
-              type="number"
               value={formData.annualIncome}
               onChange={(e) => setFormData({ ...formData, annualIncome: e.target.value })}
               placeholder="Enter annual income"
@@ -57,7 +69,6 @@ export const EWSForm = () => {
             </Label>
             <Input
               id="dependents"
-              type="number"
               value={formData.dependents}
               onChange={(e) => setFormData({ ...formData, dependents: e.target.value })}
               placeholder="Enter number"
@@ -93,6 +104,13 @@ export const EWSForm = () => {
           Submit Application
         </Button>
       </div>
+
+      {/* Chatbot Assistant */}
+      <Chatbot
+        formType="ews"
+        formData={formData}
+        onFieldUpdate={handleFieldUpdate}
+      />
     </div>
   );
 };

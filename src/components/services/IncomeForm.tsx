@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { Chatbot } from '@/components/Chatbot';
 
 export const IncomeForm = () => {
   const [formData, setFormData] = useState({
@@ -17,6 +18,18 @@ export const IncomeForm = () => {
   const handleSubmit = () => {
     toast.success('Application Submitted Successfully (Simulation Only)', {
       description: 'Your Income Certificate application has been received.',
+    });
+  };
+
+  const handleFieldUpdate = (fieldName: string, value: any) => {
+    setFormData((prevData) => {
+      if (fieldName in prevData) {
+        toast.success(`Updated ${fieldName}`, {
+          description: `Set to: ${value}`,
+        });
+        return { ...prevData, [fieldName]: value };
+      }
+      return prevData;
     });
   };
 
@@ -32,7 +45,6 @@ export const IncomeForm = () => {
             </Label>
             <Input
               id="annual-income"
-              type="number"
               value={formData.annualIncome}
               onChange={(e) => setFormData({ ...formData, annualIncome: e.target.value })}
               placeholder="Enter annual income"
@@ -83,6 +95,13 @@ export const IncomeForm = () => {
           Submit Application
         </Button>
       </div>
+
+      {/* Chatbot Assistant */}
+      <Chatbot
+        formType="income"
+        formData={formData}
+        onFieldUpdate={handleFieldUpdate}
+      />
     </div>
   );
 };

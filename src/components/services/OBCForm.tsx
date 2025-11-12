@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
+import { Chatbot } from '@/components/Chatbot';
 
 export const OBCForm = () => {
   const [formData, setFormData] = useState({
@@ -30,6 +31,18 @@ export const OBCForm = () => {
   const handleSubmit = () => {
     toast.success('Application Submitted Successfully (Simulation Only)', {
       description: 'Your OBC Certificate application has been received.',
+    });
+  };
+
+  const handleFieldUpdate = (fieldName: string, value: any) => {
+    setFormData((prevData) => {
+      if (fieldName in prevData) {
+        toast.success(`Updated ${fieldName}`, {
+          description: `Set to: ${value}`,
+        });
+        return { ...prevData, [fieldName]: value };
+      }
+      return prevData;
     });
   };
 
@@ -148,7 +161,6 @@ export const OBCForm = () => {
             </Label>
             <Input
               id="annual-income"
-              type="number"
               value={formData.annualIncome}
               onChange={(e) => setFormData({ ...formData, annualIncome: e.target.value })}
               placeholder="Enter annual income"
@@ -257,6 +269,13 @@ export const OBCForm = () => {
           Submit Application
         </Button>
       </div>
+
+      {/* Chatbot Assistant */}
+      <Chatbot
+        formType="obc"
+        formData={formData}
+        onFieldUpdate={handleFieldUpdate}
+      />
     </div>
   );
 };

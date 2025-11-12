@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Chatbot } from '@/components/Chatbot';
 
 interface FamilyMember {
   id: string;
@@ -51,6 +52,19 @@ export const FamilyForm = () => {
   const handleSubmit = () => {
     toast.success('Application Submitted Successfully (Simulation Only)', {
       description: 'Your Family Member Certificate application has been received.',
+    });
+  };
+
+  const handleFieldUpdate = (fieldName: string, value: any) => {
+    // Update the form data based on field name
+    setFormData((prevData) => {
+      if (fieldName in prevData) {
+        toast.success(`Updated ${fieldName}`, {
+          description: `Set to: ${value}`,
+        });
+        return { ...prevData, [fieldName]: value };
+      }
+      return prevData;
     });
   };
 
@@ -186,7 +200,6 @@ export const FamilyForm = () => {
               <div className="space-y-2">
                 <Label>Age <span className="text-destructive">*</span></Label>
                 <Input
-                  type="number"
                   value={member.age}
                   onChange={(e) => updateMember(member.id, 'age', e.target.value)}
                   placeholder="Enter age"
@@ -258,6 +271,13 @@ export const FamilyForm = () => {
           Submit Application
         </Button>
       </div>
+
+      {/* Chatbot Assistant */}
+      <Chatbot
+        formType="family"
+        formData={{...formData, familyMembers: members}}
+        onFieldUpdate={handleFieldUpdate}
+      />
     </div>
   );
 };

@@ -10,9 +10,39 @@ import { CalendarIcon, Sparkles } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Chatbot } from '@/components/Chatbot';
 
 export const BasicDetailsForm = () => {
   const { basicDetails, setBasicDetails, setActiveTab } = useFormContext();
+
+  // Prepare form data for chatbot
+  const formDataForChatbot = {
+    fullName: basicDetails.citizenName || '',
+    fatherName: basicDetails.fatherHusbandName || '',
+    gender: basicDetails.gender || '',
+    dateOfBirth: basicDetails.dateOfBirth ? format(basicDetails.dateOfBirth, 'yyyy-MM-dd') : '',
+    caste: basicDetails.caste || '',
+    religion: basicDetails.religion || '',
+    qualification: basicDetails.qualification || '',
+    maritalStatus: basicDetails.maritalStatus || '',
+    mobileNumber: basicDetails.mobileNumber || '',
+    emailAddress: basicDetails.email || '',
+    aadhaarNumber: basicDetails.aadhaarNumber || '',
+    permanentDoorNo: basicDetails.permanentAddress.doorNoStreet || '',
+    permanentDistrict: basicDetails.permanentAddress.district || '',
+    permanentMandal: basicDetails.permanentAddress.mandal || '',
+    permanentVillage: basicDetails.permanentAddress.villageWard || '',
+    permanentPincode: basicDetails.permanentAddress.pinCode || '',
+    permanentPostalOffice: basicDetails.permanentAddress.postalOffice || '',
+    permanentPostalVillage: basicDetails.permanentAddress.postalVillage || '',
+    presentDoorNo: basicDetails.presentAddress.doorNoStreet || '',
+    presentDistrict: basicDetails.presentAddress.district || '',
+    presentMandal: basicDetails.presentAddress.mandal || '',
+    presentVillage: basicDetails.presentAddress.villageWard || '',
+    presentPincode: basicDetails.presentAddress.pinCode || '',
+    presentPostalOffice: basicDetails.presentAddress.postalOffice || '',
+    presentPostalVillage: basicDetails.presentAddress.postalVillage || '',
+  };
 
   const handlePrefill = () => {
     // Simulate Aadhaar prefill with mock data
@@ -48,6 +78,43 @@ export const BasicDetailsForm = () => {
           ...basicDetails.presentAddress,
           sameAsPermanent: false,
         },
+      });
+    }
+  };
+
+  const handleFieldUpdate = (fieldName: string, value: any) => {
+    // Map chatbot field names to form field names using functional updates
+    const fieldMapping: Record<string, (prev: any) => any> = {
+      fullName: (prev) => ({ ...prev, citizenName: value }),
+      fatherName: (prev) => ({ ...prev, fatherHusbandName: value }),
+      gender: (prev) => ({ ...prev, gender: value }),
+      dateOfBirth: (prev) => ({ ...prev, dateOfBirth: new Date(value) }),
+      caste: (prev) => ({ ...prev, caste: value }),
+      religion: (prev) => ({ ...prev, religion: value }),
+      qualification: (prev) => ({ ...prev, qualification: value }),
+      maritalStatus: (prev) => ({ ...prev, maritalStatus: value }),
+      mobileNumber: (prev) => ({ ...prev, mobileNumber: value }),
+      emailAddress: (prev) => ({ ...prev, email: value }),
+      aadhaarNumber: (prev) => ({ ...prev, aadhaarNumber: value }),
+      permanentDoorNo: (prev) => ({ ...prev, permanentAddress: { ...prev.permanentAddress, doorNoStreet: value } }),
+      permanentDistrict: (prev) => ({ ...prev, permanentAddress: { ...prev.permanentAddress, district: value } }),
+      permanentMandal: (prev) => ({ ...prev, permanentAddress: { ...prev.permanentAddress, mandal: value } }),
+      permanentVillage: (prev) => ({ ...prev, permanentAddress: { ...prev.permanentAddress, villageWard: value } }),
+      permanentPincode: (prev) => ({ ...prev, permanentAddress: { ...prev.permanentAddress, pinCode: value } }),
+      presentDoorNo: (prev) => ({ ...prev, presentAddress: { ...prev.presentAddress, doorNoStreet: value } }),
+      presentDistrict: (prev) => ({ ...prev, presentAddress: { ...prev.presentAddress, district: value } }),
+      presentMandal: (prev) => ({ ...prev, presentAddress: { ...prev.presentAddress, mandal: value } }),
+      presentVillage: (prev) => ({ ...prev, presentAddress: { ...prev.presentAddress, villageWard: value } }),
+      presentPincode: (prev) => ({ ...prev, presentAddress: { ...prev.presentAddress, pinCode: value } }),
+    };
+
+    if (fieldMapping[fieldName]) {
+      setBasicDetails((prevDetails) => {
+        const updated = fieldMapping[fieldName](prevDetails);
+        toast.success(`Updated ${fieldName}`, {
+          description: `Set to: ${value}`,
+        });
+        return updated;
       });
     }
   };
@@ -468,6 +535,13 @@ export const BasicDetailsForm = () => {
           Next: Application Form
         </Button>
       </div>
+
+      {/* Chatbot Assistant */}
+      <Chatbot
+        formType="basic_details"
+        formData={formDataForChatbot}
+        onFieldUpdate={handleFieldUpdate}
+      />
     </div>
   );
 };

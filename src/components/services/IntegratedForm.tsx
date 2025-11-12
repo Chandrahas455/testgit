@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
+import { Chatbot } from '@/components/Chatbot';
 
 export const IntegratedForm = () => {
   const [formData, setFormData] = useState({
@@ -31,6 +32,18 @@ export const IntegratedForm = () => {
   const handleSubmit = () => {
     toast.success('Application Submitted Successfully (Simulation Only)', {
       description: 'Your Integrated Certificate application has been received.',
+    });
+  };
+
+  const handleFieldUpdate = (fieldName: string, value: any) => {
+    setFormData((prevData) => {
+      if (fieldName in prevData) {
+        toast.success(`Updated ${fieldName}`, {
+          description: `Set to: ${value}`,
+        });
+        return { ...prevData, [fieldName]: value };
+      }
+      return prevData;
     });
   };
 
@@ -278,6 +291,13 @@ export const IntegratedForm = () => {
           Submit Application
         </Button>
       </div>
+
+      {/* Chatbot Assistant */}
+      <Chatbot
+        formType="integrated"
+        formData={formData}
+        onFieldUpdate={handleFieldUpdate}
+      />
     </div>
   );
 };
