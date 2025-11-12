@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useFormContext } from '@/contexts/FormContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,9 +12,11 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Chatbot } from '@/components/Chatbot';
+import { prefillFromAadhaar } from '@/services/api';
 
 export const BasicDetailsForm = () => {
   const { basicDetails, setBasicDetails, setActiveTab } = useFormContext();
+  const [isPrefilling, setIsPrefilling] = useState(false);
 
   // Prepare form data for chatbot
   const formDataForChatbot = {
@@ -44,22 +47,74 @@ export const BasicDetailsForm = () => {
     presentPostalVillage: basicDetails.presentAddress.postalVillage || '',
   };
 
-  const handlePrefill = () => {
-    // Simulate Aadhaar prefill with mock data
-    setBasicDetails({
-      ...basicDetails,
-      citizenName: 'Ramesh Kumar',
-      fatherHusbandName: 'Venkata Rao',
-      gender: 'male',
-      dateOfBirth: new Date('1990-05-15'),
-      caste: 'OC',
-      religion: 'Hindu',
-      qualification: 'graduate',
-      maritalStatus: 'married',
-      mobileNumber: '9876543210',
-      email: 'ramesh.kumar@example.com',
-    });
-    toast.success('Details prefilled from Aadhaar');
+  // Define form schema for chatbot
+  const formSchemaForChatbot = [
+    { name: 'fullName', label: 'Full name as per Aadhaar', type: 'text', required: true },
+    { name: 'fatherName', label: "Father's/Husband's full name", type: 'text', required: true },
+    { name: 'gender', label: 'Gender', type: 'select', required: true, options: ['male', 'female', 'other'] },
+    { name: 'dateOfBirth', label: 'Date of birth', type: 'date', required: true },
+    { name: 'caste', label: 'Caste', type: 'text', required: true },
+    { name: 'religion', label: 'Religion', type: 'select', required: true, options: ['hindu', 'muslim', 'christian', 'sikh', 'buddhist', 'jain', 'other'] },
+    { name: 'qualification', label: 'Educational qualification', type: 'select', required: true, options: ['below 10th', '10th pass', '12th pass', 'graduate', 'post graduate'] },
+    { name: 'maritalStatus', label: 'Marital status', type: 'select', required: true, options: ['single', 'married', 'divorced', 'widowed'] },
+    { name: 'mobileNumber', label: '10-digit mobile number', type: 'number', required: true },
+    { name: 'emailAddress', label: 'Email address', type: 'email', required: false },
+    { name: 'aadhaarNumber', label: '12-digit Aadhaar number', type: 'number', required: true },
+    { name: 'permanentDoorNo', label: 'Permanent address - Door/House number', type: 'text', required: true },
+    { name: 'permanentDistrict', label: 'Permanent address - District', type: 'text', required: true },
+    { name: 'permanentMandal', label: 'Permanent address - Mandal', type: 'text', required: true },
+    { name: 'permanentVillage', label: 'Permanent address - Village/Town', type: 'text', required: true },
+    { name: 'permanentPincode', label: 'Permanent address - 6-digit Pincode', type: 'number', required: true },
+    { name: 'presentDoorNo', label: 'Present address - Door/House number', type: 'text', required: true },
+    { name: 'presentDistrict', label: 'Present address - District', type: 'text', required: true },
+    { name: 'presentMandal', label: 'Present address - Mandal', type: 'text', required: true },
+    { name: 'presentVillage', label: 'Present address - Village/Town', type: 'text', required: true },
+    { name: 'presentPincode', label: 'Present address - 6-digit Pincode', type: 'number', required: true },
+  ];
+
+  const handlePrefill = async () => {
+    // Validate Aadhaar number
+    if (!basicDetails.aadhaarNumber || basicDetails.aadhaarNumber.length !== 12) {
+      toast.error('Please enter a valid 12-digit Aadhaar number');
+      return;
+    }
+
+    setIsPrefilling(true);
+    try {
+      const aadhaarData = await prefillFromAadhaar(basicDetails.aadhaarNumber);
+
+      // Map API response to form fields
+      setBasicDetails({
+        ...basicDetails,
+        citizenName: aadhaarData.name,
+        fatherHusbandName: aadhaarData.father_name || '',
+        gender: aadhaarData.gender.toLowerCase(),
+        dateOfBirth: new Date(aadhaarData.dob),
+        caste: aadhaarData.caste,
+        religion: aadhaarData.religion || '',
+        qualification: aadhaarData.Qualification || '',
+        maritalStatus: aadhaarData.Marital_status?.toLowerCase() || '',
+        mobileNumber: aadhaarData.mobile,
+        permanentAddress: {
+          ...basicDetails.permanentAddress,
+          doorNoStreet: aadhaarData.address.street
+            ? `${aadhaarData.address.door_no}, ${aadhaarData.address.street}`
+            : aadhaarData.address.door_no,
+          district: aadhaarData.address.district,
+          mandal: aadhaarData.address.mandal,
+          villageWard: aadhaarData.address.village,
+          pinCode: aadhaarData.address.pincode,
+          postalOffice: aadhaarData.address.Postal_Office || '',
+          postalVillage: aadhaarData.address.Postal_Village || '',
+        },
+      });
+
+      toast.success('Details prefilled from Aadhaar successfully!');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to fetch Aadhaar details');
+    } finally {
+      setIsPrefilling(false);
+    }
   };
 
   const handleSameAddressChange = (checked: boolean) => {
@@ -138,9 +193,15 @@ export const BasicDetailsForm = () => {
                 placeholder="Enter 12-digit Aadhaar"
                 maxLength={12}
               />
-              <Button type="button" variant="outline" size="sm" onClick={handlePrefill}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handlePrefill}
+                disabled={isPrefilling}
+              >
                 <Sparkles className="h-4 w-4 mr-1" />
-                Prefill
+                {isPrefilling ? 'Loading...' : 'Prefill'}
               </Button>
             </div>
           </div>
@@ -540,6 +601,7 @@ export const BasicDetailsForm = () => {
       <Chatbot
         formType="basic_details"
         formData={formDataForChatbot}
+        formSchema={formSchemaForChatbot}
         onFieldUpdate={handleFieldUpdate}
       />
     </div>

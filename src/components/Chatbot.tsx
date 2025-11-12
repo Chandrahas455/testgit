@@ -3,14 +3,16 @@ import { MessageCircle, Send, X, Minimize2, Maximize2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
-import { sendChatMessage, generateSessionId } from '@/services/api';
+import { sendChatMessage, generateSessionId, FormFieldSchema } from '@/services/api';
 
 interface ChatbotProps {
   formType: string;
   formData: Record<string, any>;
+  formSchema?: FormFieldSchema[];
   currentField?: string;
   onFieldSuggestion?: (fields: string[]) => void;
   onFieldUpdate?: (fieldName: string, value: any) => void;
+  extractedData?: Record<string, any>;
 }
 
 interface Message {
@@ -19,7 +21,7 @@ interface Message {
   timestamp: Date;
 }
 
-export function Chatbot({ formType, formData, currentField, onFieldSuggestion, onFieldUpdate }: ChatbotProps) {
+export function Chatbot({ formType, formData, formSchema, currentField, onFieldSuggestion, onFieldUpdate, extractedData }: ChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -46,9 +48,18 @@ export function Chatbot({ formType, formData, currentField, onFieldSuggestion, o
   // Send initial greeting when chat opens for the first time
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      handleSendMessage('Hi, I need help with this form');
+      // Check if we have extracted data
+      const hasExtractedData = extractedData && Object.keys(extractedData).length > 0;
+
+      if (hasExtractedData) {
+        // If we have extracted data, ask the bot to auto-fill first
+        handleSendMessage('Please fill all the fields that you can from the extracted document data, then tell me what additional information you need.');
+      } else {
+        // If no extracted data, proceed with normal greeting
+        handleSendMessage('Hi, I need help with this form');
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, extractedData]);
 
   const handleSendMessage = async (messageText?: string) => {
     const message = messageText || inputValue.trim();
@@ -65,13 +76,15 @@ export function Chatbot({ formType, formData, currentField, onFieldSuggestion, o
     setIsLoading(true);
 
     try {
-      // Send message to backend
+      // Send message to backend with extracted data as context
       const response = await sendChatMessage({
         message,
         session_id: sessionId,
         form_type: formType,
         current_field: currentField,
         form_data: formData,
+        form_schema: formSchema,
+        extracted_data: extractedData,
       });
 
       // Add assistant response to chat
